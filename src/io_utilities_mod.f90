@@ -229,7 +229,11 @@ contains
       write(tmpstr,"(I4, I2.2, I2.2, A, I4, I2.2, I2.2)") time%year0, &
             time%month0, time%day0, '_', time%year1, time%month1, time%day1
       call GetFullFileName(archive_dir, fulldir)
+#ifdef __INTEL_COMPILER
       inquire(directory=trim(fulldir), exist=isexist)
+#else
+      inquire(file=trim(fulldir)//'/.', exist=isexist)
+#endif
       if (.not. isexist) then
          command = 'mkdir ' // fulldir
          call system(trim(command))
@@ -319,7 +323,7 @@ contains
       call check( nf90mpi_inq_varid(ncid, trim(varname), varid) )
       call check( nf90mpi_put_var_all(ncid, varid, odata, nstart, ncount) )
       call check( nf90mpi_close(ncid) )
-      if (masterproc .and. DEBUG) then
+      if ((masterproc /= 0) .and. DEBUG) then
          print *, "Write Real8 1-D variable " // trim(varname)
       end if
    end subroutine
@@ -344,7 +348,7 @@ contains
       call check( nf90mpi_inq_varid(ncid, trim(varname), varid) )
       call check( nf90mpi_put_var_all(ncid, varid, odata, nstart, ncount) )
       call check( nf90mpi_close(ncid) )
-      if (masterproc .and. DEBUG) then
+      if ((masterproc /= 0) .and. DEBUG) then
          print *, "Write Int4 1-D variable " // trim(varname)
       end if
    end subroutine
@@ -388,7 +392,7 @@ contains
                      nstart, ncount) )
          call check( nf90mpi_close(ncid) )
       end if 
-      if (masterproc .and. DEBUG) then
+      if ((masterproc /= 0) .and. DEBUG) then
          print *, "Write Real4 1-D variable " // trim(varname)
       end if
    end subroutine
@@ -433,7 +437,7 @@ contains
                      nstart, ncount) )
          call check( nf90mpi_close(ncid) )
       end if
-      if (masterproc .and. DEBUG) then
+      if ((masterproc /= 0) .and. DEBUG) then
          print *, "Write Real4 2-D variable " // trim(varname)
       end if
    end subroutine
@@ -479,7 +483,7 @@ contains
                      nstart, ncount) )
          call check( nf90mpi_close(ncid) )
       end if
-      if (masterproc .and. DEBUG) then
+      if ((masterproc /= 0) .and. DEBUG) then
          print *, "Write Real4 3-D variable " // trim(varname)
       end if
    end subroutine

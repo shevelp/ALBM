@@ -34,7 +34,7 @@ program bLake
       arg = 'namelist.bLake'
    end if
 
-   if (masterproc) then
+   if (masterproc /= 0) then
       call ReadSimulationSettings(arg)
    end if
    call BcastSimulationSettings()

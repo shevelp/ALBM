@@ -255,7 +255,7 @@ contains
       deallocate(tmph, tmpA, tmpS)
       deallocate(tmph_corr, tmpA_corr, tmpS_corr)
       deallocate(tmpZw, tmpAz, tmpSAL)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read bathymetry from " // trim(fullname)
       end if
    end subroutine
@@ -601,7 +601,7 @@ contains
          call Endrun(fname, 'reading ' // trim(fullname))
       end if
       do ii = 1, NPARAM, 1
-         read(unit=fid, fmt='(I2, A2, F)', iostat=error) &
+         read(unit=fid, fmt='(I2, A2, ES24.16)', iostat=error) &
             indx, delimstr, OptParams(ii)
          if (error/=0) then
             close(unit=fid)
@@ -638,7 +638,7 @@ contains
                   nstart, ncount) )
       call check( fname, nf90mpi_close(ncid) )
       odata = val(1)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -665,7 +665,7 @@ contains
                   nstart, ncount) )
       call check( fname, nf90mpi_close(ncid) )
       odata = val(1)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -825,7 +825,7 @@ contains
 
       ! read data set
       t0 = max(JDN0 - JDNb + 1, 1)
-      t1 = min(max(JDN1 - JDNb, 1), INT4(ntottime))
+      t1 = min(max(JDN1 - JDNb, 1), INT(ntottime, kind=4))
       nstart = (/info%id, 24 / forcing_nhour * (t0-1) + 1/)
       ncount = (/1, 24 / forcing_nhour * (t1-t0+1)/)
       allocate(tmpArr(1, ncount(2)))
@@ -856,7 +856,7 @@ contains
          call Endrun("Out of valid time period " // trim(varname))
       end if
 
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -907,7 +907,7 @@ contains
 
       ! read data set
       t0 = max(JDN0 - JDNb + 1, 1)
-      t1 = min(max(JDN1 - JDNb, 1), INT4(ntottime))
+      t1 = min(max(JDN1 - JDNb, 1), INT(ntottime, kind=4))
       nstart = (/info%id, t0/)
       ncount = (/1, t1-t0+1/)
       allocate(tmpArr(1, ncount(2)))
@@ -927,7 +927,7 @@ contains
       end do
 
       deallocate(tmpArr)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -1020,7 +1020,7 @@ contains
       deallocate(tmpArr)
       deallocate(tmplons)
       deallocate(tmplats)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -1124,7 +1124,7 @@ contains
       if (allocated(tmpArr))        deallocate(tmpArr)
       if (allocated(tmplons))       deallocate(tmplons)
       if (allocated(tmplats))       deallocate(tmplats)
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -1179,7 +1179,7 @@ contains
       call check( nf90mpi_close(ncid) )
       odata = DBLE(tmpArr(1,1))
 
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -1239,7 +1239,7 @@ contains
       call check( fname, nf90mpi_get_var_all(ncid, varid, odata, &
                   nstart, ncount) )
       call check( fname, nf90mpi_close(ncid) )
-      if (DEBUG .and. masterproc) then
+      if (DEBUG .and. (masterproc /= 0)) then
          print *, "Read " // trim(varname) // " from " // trim(fullname)
       end if
    end subroutine
@@ -1265,7 +1265,7 @@ contains
       integer :: gmtime(6), err
 
       call GetArchiveFullname(time, varname, archive_tstep, fullname) 
-      if (masterproc) then
+      if (masterproc /= 0) then
          call GetGMTime(Use_Leap, gmtime)
          write(str1,"(I4, '-', I2.2, '-', I2.2)") gmtime(1), gmtime(2), &
                gmtime(3)
@@ -1304,7 +1304,7 @@ contains
       ! sure your data are really written to disk.
       call check( nf90mpi_close(ncid) )
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print *, 'Create ouput file ' // trim(fullname)
       end if
    end subroutine
@@ -1324,7 +1324,7 @@ contains
       integer :: gmtime(6), simday, err
 
       call GetArchiveFullname(time, varname, archive_tstep, fullname)
-      if (masterproc) then
+      if (masterproc /= 0) then
          call GetGMTime(Use_Leap, gmtime)
          write(str1,"(I4, '-', I2.2, '-', I2.2)") gmtime(1), gmtime(2), &
                gmtime(3)
@@ -1374,7 +1374,7 @@ contains
       ! sure your data are really written to disk.
       call check( nf90mpi_close(ncid) )
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print *, 'Create ouput file ' // trim(fullname)
       end if
    end subroutine
@@ -1397,7 +1397,7 @@ contains
       integer :: gmtime(6), simday, err
 
       call GetArchiveFullname(time, varname, archive_tstep, fullname)
-      if (masterproc) then
+      if (masterproc /= 0) then
          call GetGMTime(Use_Leap, gmtime)
          write(str1,"(I4, '-', I2.2, '-', I2.2)") gmtime(1), gmtime(2), &
                gmtime(3)
@@ -1449,7 +1449,7 @@ contains
       ! sure your data are really written to disk.
       call check( nf90mpi_close(ncid) )
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print *, 'Create ouput file ' // trim(fullname)
       end if
    end subroutine
@@ -1474,7 +1474,7 @@ contains
       integer :: gmtime(6), simday, err
 
       call GetArchiveFullname(time, varname, archive_tstep, fullname)
-      if (masterproc) then
+      if (masterproc /= 0) then
          call GetGMTime(Use_Leap, gmtime)
          write(str1,"(I4, '-', I2.2, '-', I2.2)") gmtime(1), gmtime(2), &
                gmtime(3)
@@ -1527,7 +1527,7 @@ contains
       ! sure your data are really written to disk.
       call check( nf90mpi_close(ncid) )
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print *, 'Create ouput file ' // trim(fullname)
       end if
    end subroutine

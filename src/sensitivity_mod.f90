@@ -9,7 +9,9 @@ module sensitivity_mod
    use sim_coupler_mod
    use read_data_mod
    use io_utilities_mod
-   use ifport 
+#ifdef __INTEL_COMPILER
+  use ifport
+#endif
    use mpi
 
    implicit none
@@ -37,7 +39,7 @@ contains
       maxid = maxval(sample_range)
       nsample = maxid - minid + 1
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print "(A, I0, A, I0)", 'Run samples from ', minid, ' to ', maxid
       end if
 
@@ -59,7 +61,7 @@ contains
       !end if
 
       allocate(samples(NMAXSAMPLE,NPARAM))
-      if (masterproc) then
+      if (masterproc /= 0) then
          call ReadParameterSamples(NMAXSAMPLE, samples)
       end if
       do ii = 1, NPARAM, 1
@@ -68,7 +70,7 @@ contains
       end do
       
       do cnt = 1, nsample, numprocs
-         if (masterproc) then
+         if (masterproc /= 0) then
             if (nsample-cnt+1>=numprocs) then
                sampleIds = (/(ii, ii = minid+cnt-1, minid+cnt+numprocs-2)/)
             else
@@ -103,7 +105,9 @@ contains
       type(SimTime) :: time, spinup, otime
       integer :: i4ret, lakeId
 
+#ifdef __INTEL_COMPILER
       i4ret = SIGNALQQ(SIG$FPE, hand_fpe)
+#endif
       ! read lake information (i.e. depth, location ...)
       lakeId = lake_range(1)
       call ReadLakeInfo(lakeId, sampleId)
@@ -132,7 +136,7 @@ contains
 
       time = SimTime(SA_Start_Year, SA_Start_Month, SA_Start_Day, &
                      SA_End_Year, SA_End_Month, SA_End_Day)
-      if (minid==1 .and. masterproc) then
+      if (minid==1 .and. (masterproc /= 0)) then
          call CreateOutputFile(time, NWLAYER+1, 'zw', 'water layer depth', 'm')
          call CreateOutputFile(time, NSLAYER+1, 'zs', 'sediment layer depth', 'm')
          call CreateOutputFile(time, NWLAYER+1, 'Az', 'water layer ' // &
@@ -199,9 +203,12 @@ contains
    ! Purpose: some utilities for exceptions: SIG$FPE, SIG$ABORT, SIG$SEGV
    !
    !------------------------------------------------------------------------------
+#ifdef __INTEL_COMPILER
    function hand_fpe(sigid, except)
       !DEC$ ATTRIBUTES C :: hand_fpe
-      use ifport
+#ifdef __INTEL_COMPILER
+  use ifport
+#endif
       !use ifcore
       INTEGER(4) :: hand_fpe
       INTEGER(2) :: sigid, except
@@ -230,5 +237,6 @@ contains
       print *, 'failed sample ', cur_sample, sa_params 
       hand_fpe = 1
    end function
+#endif
 
 end module sensitivity_mod

@@ -11,7 +11,9 @@ module simulation_mod
    use shr_typedef_mod
    use sim_coupler_mod
    use read_data_mod
-   use ifport
+#ifdef __INTEL_COMPILER
+  use ifport
+#endif
    use mpi
 
    private
@@ -36,7 +38,7 @@ contains
       maxid = maxval(lake_range)
       nlake = maxid - minid + 1
 
-      if (masterproc) then
+      if (masterproc /= 0) then
          print "(A, I0, A, I0)", 'Run lakes from ', minid, ' to ', maxid
       end if
 
@@ -58,7 +60,7 @@ contains
       !end if
       
       do istep = 1, nlake, numprocs
-         if (masterproc) then
+         if (masterproc /= 0) then
             if (nlake-istep+1>=numprocs) then
                lakeIds = (/(ii, ii = minid+istep-1, minid+istep+numprocs-2)/)
             else
@@ -94,7 +96,7 @@ contains
       call ReadLakeTotalNumber(nlake)
       time = SimTime(Start_Year, Start_Month, Start_Day, End_Year, &
                      End_Month, End_Day)
-      if (minid==1 .and. masterproc) then
+      if (minid==1 .and. (masterproc /= 0)) then
          call CreateOutputFile(time, NWLAYER+1, 'zw', 'water layer depth', 'm') 
          call CreateOutputFile(time, NSLAYER+1, 'zs', 'sediment layer depth', 'm')
          call CreateOutputFile(time, NWLAYER+1, 'Az', 'water layer ' // & 
@@ -203,7 +205,9 @@ contains
       real(r8) :: OptParams(NPARAM)
       integer :: i4ret
 
-      i4ret = SIGNALQQ(SIG$FPE, hand_fpe)
+#ifdef __INTEL_COMPILER
+       i4ret = SIGNALQQ(SIG$FPE, hand_fpe)
+#endif
       ! read lake information (i.e. depth, location ...)
       call ReadLakeInfo(lakeId, -9999)
       call ReadOptimumParameters(OptParams)
@@ -225,9 +229,12 @@ contains
    ! Purpose: some utilities for exceptions
    !
    !------------------------------------------------------------------------------
+#ifdef __INTEL_COMPILER
    function hand_fpe(sigid, except)
       !DEC$ ATTRIBUTES C :: hand_fpe
-      use ifport
+#ifdef __INTEL_COMPILER
+  use ifport
+#endif
       INTEGER(4) :: hand_fpe
       INTEGER(2) :: sigid, except
 
@@ -256,5 +263,6 @@ contains
       print *, 'lake failed: ', lake_info 
       hand_fpe = 1
    end function
+#endif
 
 end module
